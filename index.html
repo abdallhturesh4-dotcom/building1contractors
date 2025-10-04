@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق إدارة المقاولين والعمال</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c5aa0;
+            --secondary: #4CAF50;
+            --accent: #FF9800;
+            --light: #f5f7fa;
+            --dark: #333;
+            --danger: #f44336;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* الهيدر */
+        header {
+            background: linear-gradient(135deg, var(--primary), #1e3a8a);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: var(--shadow);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+        }
+
+        /* التنقل */
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 15px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        nav a:hover, nav a.active {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* المحتوى الرئيسي */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        /* الشريط الجانبي */
+        .sidebar {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .stats {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border-right: 4px solid var(--primary);
+        }
+
+        .stat-card h3 {
+            font-size: 1.8rem;
+            color: var(--primary);
+        }
+
+        /* المحتوى */
+        .content {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* الأزرار */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .btn:hover {
+            background: #1e3a8a;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--secondary);
+        }
+
+        .btn-success:hover {
+            background: #3d8b40;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: #d32f2f;
+        }
+
+        /* البطاقات */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border-top: 4px solid var(--primary);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* النماذج */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--dark);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        /* الفوتر */
+        footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 1.5rem 0;
+            margin-top: 30px;
+        }
+
+        /* الرسائل */
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-hard-hat"></i>
+                    <h1>إدارة المقاولين والعمال</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="nav-link active" data-section="dashboard"><i class="fas fa-tachometer-alt"></i> لوحة التحكم</a></li>
+                        <li><a href="#" class="nav-link" data-section="contractors"><i class="fas fa-user-tie"></i> المقاولون</a></li>
+                        <li><a href="#" class="nav-link" data-section="workers"><i class="fas fa-users"></i> العمال</a></li>
+                        <li><a href="#" class="nav-link" data-section="projects"><i class="fas fa-project-diagram"></i> المشاريع</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="main-content">
+            <aside class="sidebar">
+                <h2>الإحصائيات</h2>
+                <div class="stats">
+                    <div class="stat-card">
+                        <h3 id="contractors-count">0</h3>
+                        <p>المقاولون</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="workers-count">0</h3>
+                        <p>العمال</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="projects-count">0</h3>
+                        <p>المشاريع</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="total-hours">0</h3>
+                        <p>إجمالي الساعات</p>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="content">
+                <!-- رسائل النظام -->
+                <div id="alert-message" class="alert"></div>
+
+                <!-- لوحة التحكم -->
+                <section id="dashboard" class="section active">
+                    <div class="section-header">
+                        <h2><i class="fas fa-tachometer-alt"></i> لوحة التحكم</h2>
+                    </div>
+                    
+                    <div class="cards-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>المقاولون</h3>
+                                <i class="fas fa-user-tie fa-2x" style="color: var(--primary);"></i>
+                            </div>
+                            <p>إدارة معلومات المقاولين وأدواتهم</p>
+                            <button class="btn" id="view-contractors-btn" style="margin-top: 15px;">
+                                <i class="fas fa-eye"></i> عرض المقاولين
+                            </button>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>العمال</h3>
+                                <i class="fas fa-users fa-2x" style="color: var(--secondary);"></i>
+                            </div>
+                            <p>إدارة بيانات العمال وساعات عملهم</p>
+                            <button class="btn" id="view-workers-btn" style="margin-top: 15px;">
+                                <i class="fas fa-eye"></i> عرض العمال
+                            </button>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>المشاريع</h3>
+                                <i class="fas fa-project-diagram fa-2x" style="color: var(--accent);"></i>
+                            </div>
+                            <p>متابعة تقدم المشاريع وتوزيع المهام</p>
+                            <button class="btn" id="view-projects-btn" style="margin-top: 15px;">
+                                <i class="fas fa-eye"></i> عرض المشاريع
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- قسم المقاولين -->
+                <section id="contractors" class="section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-user-tie"></i> إدارة المقاولين</h2>
+                        <button class="btn btn-success" id="add-contractor-btn">
+                            <i class="fas fa-plus"></i> إضافة مقاول
+                        </button>
+                    </div>
+                    
+                    <div class="cards-grid" id="contractors-list">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </div>
+                </section>
+
+                <!-- قسم العمال -->
+                <section id="workers" class="section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-users"></i> إدارة العمال</h2>
+                        <button class="btn btn-success" id="add-worker-btn">
+                            <i class="fas fa-plus"></i> إضافة عامل
+                        </button>
+                    </div>
+                    
+                    <div class="cards-grid" id="workers-list">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </div>
+                </section>
+
+                <!-- قسم المشاريع -->
+                <section id="projects" class="section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-project-diagram"></i> إدارة المشاريع</h2>
+                        <button class="btn btn-success" id="add-project-btn">
+                            <i class="fas fa-plus"></i> إضافة مشروع
+                        </button>
+                    </div>
+                    
+                    <div class="cards-grid" id="projects-list">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- نموذج إضافة/تعديل مقاول -->
+    <div class="modal" id="contractor-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="contractor-modal-title">إضافة مقاول جديد</h3>
+                <button class="close">&times;</button>
+            </div>
+            <form id="contractor-form">
+                <input type="hidden" id="contractor-id">
+                <div class="form-group">
+                    <label for="contractor-name">اسم المقاول</label>
+                    <input type="text" id="contractor-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="contractor-specialty">التخصص</label>
+                    <input type="text" id="contractor-specialty" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="contractor-phone">رقم الهاتف</label>
+                    <input type="text" id="contractor-phone" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="contractor-tools">الأدوات</label>
+                    <textarea id="contractor-tools" class="form-control" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-success" style="width: 100%;">
+                    <i class="fas fa-save"></i> حفظ
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نموذج إضافة/تعديل عامل -->
+    <div class="modal" id="worker-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="worker-modal-title">إضافة عامل جديد</h3>
+                <button class="close">&times;</button>
+            </div>
+            <form id="worker-form">
+                <input type="hidden" id="worker-id">
+                <div class="form-group">
+                    <label for="worker-name">اسم العامل</label>
+                    <input type="text" id="worker-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="worker-profession">المهنة</label>
+                    <input type="text" id="worker-profession" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="worker-hourly-rate">سعر الساعة (ريال)</label>
+                    <input type="number" id="worker-hourly-rate" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="worker-hours">ساعات العمل</label>
+                    <input type="number" id="worker-hours" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="worker-project">المشروع الحالي</label>
+                    <input type="text" id="worker-project" class="form-control">
+                </div>
+                <button type="submit" class="btn btn-success" style="width: 100%;">
+                    <i class="fas fa-save"></i> حفظ
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نموذج إضافة/تعديل مشروع -->
+    <div class="modal" id="project-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="project-modal-title">إضافة مشروع جديد</h3>
+                <button class="close">&times;</button>
+            </div>
+            <form id="project-form">
+                <input type="hidden" id="project-id">
+                <div class="form-group">
+                    <label for="project-name">اسم المشروع</label>
+                    <input type="text" id="project-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="project-contractor">المقاول المسؤول</label>
+                    <select id="project-contractor" class="form-control" required>
+                        <option value="">اختر المقاول</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="project-workers">عدد العمال</label>
+                    <input type="number" id="project-workers" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="project-duration">مدة المشروع (أشهر)</label>
+                    <input type="number" id="project-duration" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="project-progress">التقدم %</label>
+                    <input type="number" id="project-progress" class="form-control" min="0" max="100" required>
+                </div>
+                <button type="submit" class="btn btn-success" style="width: 100%;">
+                    <i class="fas fa-save"></i> حفظ
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>نظام إدارة المقاولين والعمال &copy; 2025</p>
+        </div>
+    </footer>
+
+    <script>
+        // قاعدة البيانات المحلية
+        const db = {
+            // الحصول على البيانات
+            get: (key) => {
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : [];
+            },
+            
+            // حفظ البيانات
+            set: (key, data) => {
+                localStorage.setItem(key, JSON.stringify(data));
+            },
+            
+            // إضافة عنصر جديد
+            add: (key, item) => {
+                const data = db.get(key);
+                item.id = Date.now().toString();
+                data.push(item);
+                db.set(key, data);
+                return item.id;
+            },
+            
+            // تحديث عنصر
+            update: (key, id, updatedItem) => {
+                const data = db.get(key);
+                const index = data.findIndex(item => item.id === id);
+                if (index !== -1) {
+                    data[index] = { ...data[index], ...updatedItem };
+                    db.set(key, data);
+                    return true;
+                }
+                return false;
+            },
+            
+            // حذف عنصر
+            delete: (key, id) => {
+                const data = db.get(key);
+                const filteredData = data.filter(item => item.id !== id);
+                db.set(key, filteredData);
+                return filteredData.length !== data.length;
+            }
+        };
+
+        // بيانات أولية
+        const initializeData = () => {
+            if (db.get('contractors').length === 0) {
+                const initialContractors = [
+                    { id: '1', name: 'أحمد محمد', specialty: 'بناء', phone: '0551234567', tools: 'خلاطة, هزاز' },
+                    { id: '2', name: 'خالد عبدالله', specialty: 'كهرباء', phone: '0557654321', tools: 'مفاتيح, كابلات' }
+                ];
+                db.set('contractors', initialContractors);
+            }
+            
+            if (db.get('workers').length === 0) {
+                const initialWorkers = [
+                    { id: '1', name: 'محمد أحمد', profession: 'بناء', hourlyRate: 30, hours: 40, project: 'فيلا الرياض' },
+                    { id: '2', name: 'عبدالله خالد', profession: 'كهربائي', hourlyRate: 35, hours: 35, project: 'عمارة النخيل' }
+                ];
+                db.set('workers', initialWorkers);
+            }
+            
+            if (db.get('projects').length === 0) {
+                const initialProjects = [
+                    { id: '1', name: 'فيلا الرياض', contractor: 'أحمد محمد', workers: 8, duration: 6, progress: 75 },
+                    { id: '2', name: 'عمارة النخيل', contractor: 'خالد عبدالله', workers: 6, duration: 8, progress: 40 }
+                ];
+                db.set('projects', initialProjects);
+            }
+        };
+
+        // إدارة واجهة المستخدم
+        const UI = {
+            // تحديث الإحصائيات
+            updateStats: () => {
+                const contractors = db.get('contractors');
+                const workers = db.get('workers');
+                const projects = db.get('projects');
+                
+                document.getElementById('contractors-count').textContent = contractors.length;
+                document.getElementById('workers-count').textContent = workers.length;
+                document.getElementById('projects-count').textContent = projects.length;
+                
+                const totalHours = workers.reduce((sum, worker) => sum + parseInt(worker.hours || 0), 0);
+                document.getElementById('total-hours').textContent = totalHours;
+            },
+            
+            // عرض المقاولين
+            renderContractors: () => {
+                const contractors = db.get('contractors');
+                const container = document.getElementById('contractors-list');
+                container.innerHTML = '';
+                
+                if (contractors.length === 0) {
+                    container.innerHTML = '<p>لا توجد بيانات للمقاولين</p>';
+                    return;
+                }
+                
+                contractors.forEach(contractor => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <div class="card-header">
+                            <h3>${contractor.name}</h3>
+                            <div class="card-actions">
+                                <button class="btn" onclick="UI.editContractor('${contractor.id}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-danger" onclick="UI.deleteContractor('${contractor.id}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <p><strong>التخصص:</strong> ${contractor.specialty}</p>
+                        <p><strong>الهاتف:</strong> ${contractor.phone}</p>
+                        <p><strong>الأدوات:</strong> ${contractor.tools || 'لا توجد'}</p>
+                    `;
+                    container.appendChild(card);
+                });
+            },
+            
+            // عرض العمال
+            renderWorkers: () => {
+                const workers = db.get('workers');
+                const container = document.getElementById('workers-list');
+                container.innerHTML = '';
+                
+                if (workers.length === 0) {
+                    container.innerHTML = '<p>لا توجد بيانات للعمال</p>';
+                    return;
+                }
+                
+                workers.forEach(worker => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <div class="card-header">
+                            <h3>${worker.name}</h3>
+                            <div class="card-actions">
+                                <button class="btn" onclick="UI.editWorker('${worker.id}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-danger" onclick="UI.deleteWorker('${worker.id}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <p><strong>المهنة:</strong> ${worker.profession}</p>
+                        <p><strong>سعر الساعة:</strong> ${worker.hourlyRate} ريال</p>
+                        <p><strong>ساعات العمل:</strong> ${worker.hours} ساعة</p>
+                        <p><strong>المشروع:</strong> ${worker.project || 'لا يوجد'}</p>
+                    `;
+                    container.appendChild(card);
+                });
+            },
+            
+            // عرض المشاريع
+            renderProjects: () => {
+                const projects = db.get('projects');
+                const container = document.getElementById('projects-list');
+                container.innerHTML = '';
+                
+                if (projects.length === 0) {
+                    container.innerHTML = '<p>لا توجد بيانات للمشاريع</p>';
+                    return;
+                }
+                
+                projects.forEach(project => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <div class="card-header">
+                            <h3>${project.name}</h3>
+                            <div class="card-actions">
+                                <button class="btn" onclick="UI.editProject('${project.id}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-danger" onclick="UI.deleteProject('${project.id}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <p><strong>المقاول:</strong> ${project.contractor}</p>
+                        <p><strong>عدد العمال:</strong> ${project.workers}</p>
+                        <p><strong>المدة:</strong> ${project.duration} أشهر</p>
+                        <p><strong>التقدم:</strong> ${project.progress}%</p>
+                        <div class="progress-bar" style="height: 10px; background: #eee; border-radius: 5px; margin-top: 10px;">
+                            <div style="height: 100%; width: ${project.progress}%; background: var(--primary); border-radius: 5px;"></div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            },
+            
+            // فتح نموذج المقاول
+            openContractorModal: (contractor = null) => {
+                const modal = document.getElementById('contractor-modal');
+                const title = document.getElementById('contractor-modal-title');
+                const form = document.getElementById('contractor-form');
+                
+                if (contractor) {
+                    title.textContent = 'تعديل بيانات المقاول';
+                    document.getElementById('contractor-id').value = contractor.id;
+                    document.getElementById('contractor-name').value = contractor.name;
+                    document.getElementById('contractor-specialty').value = contractor.specialty;
+                    document.getElementById('contractor-phone').value = contractor.phone;
+                    document.getElementById('contractor-tools').value = contractor.tools || '';
+                } else {
+                    title.textContent = 'إضافة مقاول جديد';
+                    form.reset();
+                    document.getElementById('contractor-id').value = '';
+                }
+                
+                modal.classList.add('active');
+            },
+            
+            // فتح نموذج العامل
+            openWorkerModal: (worker = null) => {
+                const modal = document.getElementById('worker-modal');
+                const title = document.getElementById('worker-modal-title');
+                const form = document.getElementById('worker-form');
+                
+                if (worker) {
+                    title.textContent = 'تعديل بيانات العامل';
+                    document.getElementById('worker-id').value = worker.id;
+                    document.getElementById('worker-name').value = worker.name;
+                    document.getElementById('worker-profession').value = worker.profession;
+                    document.getElementById('worker-hourly-rate').value = worker.hourlyRate;
+                    document.getElementById('worker-hours').value = worker.hours;
+                    document.getElementById('worker-project').value = worker.project || '';
+                } else {
+                    title.textContent = 'إضافة عامل جديد';
+                    form.reset();
+                    document.getElementById('worker-id').value = '';
+                }
+                
+                modal.classList.add('active');
+            },
+            
+            // فتح نموذج المشروع
+            openProjectModal: (project = null) => {
+                const modal = document.getElementById('project-modal');
+                const title = document.getElementById('project-modal-title');
+                const form = document.getElementById('project-form');
+                const contractorSelect = document.getElementById('project-contractor');
+                
+                // تعبئة قائمة المقاولين
+                contractorSelect.innerHTML = '<option value="">اختر المقاول</option>';
+                const contractors = db.get('contractors');
+                contractors.forEach(contractor => {
+                    const option = document.createElement('option');
+                    option.value = contractor.name;
+                    option.textContent = contractor.name;
+                    contractorSelect.appendChild(option);
+                });
+                
+                if (project) {
+                    title.textContent = 'تعديل بيانات المشروع';
+                    document.getElementById('project-id').value = project.id;
+                    document.getElementById('project-name').value = project.name;
+                    document.getElementById('project-contractor').value = project.contractor;
+                    document.getElementById('project-workers').value = project.workers;
+                    document.getElementById('project-duration').value = project.duration;
+                    document.getElementById('project-progress').value = project.progress;
+                } else {
+                    title.textContent = 'إضافة مشروع جديد';
+                    form.reset();
+                    document.getElementById('project-id').value = '';
+                }
+                
+                modal.classList.add('active');
+            },
+            
+            // تعديل مقاول
+            editContractor: (id) => {
+                const contractors = db.get('contractors');
+                const contractor = contractors.find(c => c.id === id);
+                if (contractor) {
+                    UI.openContractorModal(contractor);
+                }
+            },
+            
+            // تعديل عامل
+            editWorker: (id) => {
+                const workers = db.get('workers');
+                const worker = workers.find(w => w.id === id);
+                if (worker) {
+                    UI.openWorkerModal(worker);
+                }
+            },
+            
+            // تعديل مشروع
+            editProject: (id) => {
+                const projects = db.get('projects');
+                const project = projects.find(p => p.id === id);
+                if (project) {
+                    UI.openProjectModal(project);
+                }
+            },
+            
+            // حذف مقاول
+            deleteContractor: (id) => {
+                if (confirm('هل أنت متأكد من حذف هذا المقاول؟')) {
+                    if (db.delete('contractors', id)) {
+                        UI.showAlert('تم حذف المقاول بنجاح', 'success');
+                        UI.renderContractors();
+                        UI.updateStats();
+                    } else {
+                        UI.showAlert('حدث خطأ أثناء الحذف', 'error');
+                    }
+                }
+            },
+            
+            // حذف عامل
+            deleteWorker: (id) => {
+                if (confirm('هل أنت متأكد من حذف هذا العامل؟')) {
+                    if (db.delete('workers', id)) {
+                        UI.showAlert('تم حذف العامل بنجاح', 'success');
+                        UI.renderWorkers();
+                        UI.updateStats();
+                    } else {
+                        UI.showAlert('حدث خطأ أثناء الحذف', 'error');
+                    }
+                }
+            },
+            
+            // حذف مشروع
+            deleteProject: (id) => {
+                if (confirm('هل أنت متأكد من حذف هذا المشروع؟')) {
+                    if (db.delete('projects', id)) {
+                        UI.showAlert('تم حذف المشروع بنجاح', 'success');
+                        UI.renderProjects();
+                        UI.updateStats();
+                    } else {
+                        UI.showAlert('حدث خطأ أثناء الحذف', 'error');
+                    }
+                }
+            },
+            
+            // عرض رسالة
+            showAlert: (message, type) => {
+                const alert = document.getElementById('alert-message');
+                alert.textContent = message;
+                alert.className = `alert alert-${type === 'success' ? 'success' : 'error'}`;
+                alert.style.display = 'block';
+                
+                setTimeout(() => {
+                    alert.style.display = 'none';
+                }, 3000);
+            }
+        };
+
+        // تهيئة التطبيق
+        document.addEventListener('DOMContentLoaded', () => {
+            // تهيئة البيانات
+            initializeData();
+            
+            // تحديث الواجهة
+            UI.updateStats();
+            UI.renderContractors();
+            UI.renderWorkers();
+            UI.renderProjects();
+            
+            // إعداد مستمعي الأحداث
+            setupEventListeners();
+        });
+
+        // إعداد مستمعي الأحداث
+        function setupEventListeners() {
+            // التنقل بين الأقسام
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const sectionId = link.getAttribute('data-section');
+                    
+                    // تحديث التنقل
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+                    
+                    // إظهار القسم المحدد
+                    document.querySelectorAll('.section').forEach(section => {
+                        section.classList.remove('active');
+                    });
+                    document.getElementById(sectionId).classList.add('active');
+                });
+            });
+            
+            // أزرار العرض من لوحة التحكم
+            document.getElementById('view-contractors-btn').addEventListener('click', () => {
+                document.querySelector('[data-section="contractors"]').click();
+            });
+            
+            document.getElementById('view-workers-btn').addEventListener('click', () => {
+                document.querySelector('[data-section="workers"]').click();
+            });
+            
+            document.getElementById('view-projects-btn').addEventListener('click', () => {
+                document.querySelector('[data-section="projects"]').click();
+            });
+            
+            // أزرار الإضافة
+            document.getElementById('add-contractor-btn').addEventListener('click', () => {
+                UI.openContractorModal();
+            });
+            
+            document.getElementById('add-worker-btn').addEventListener('click', () => {
+                UI.openWorkerModal();
+            });
+            
+            document.getElementById('add-project-btn').addEventListener('click', () => {
+                UI.openProjectModal();
+            });
+            
+            // إغلاق النماذج
+            document.querySelectorAll('.close').forEach(closeBtn => {
+                closeBtn.addEventListener('click', () => {
+                    document.querySelectorAll('.modal').forEach(modal => {
+                        modal.classList.remove('active');
+                    });
+                });
+            });
+            
+            // إغلاق النماذج بالنقر خارجها
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.classList.remove('active');
+                    }
+                });
+            });
+            
+            // تقديم نماذج البيانات
+            document.getElementById('contractor-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const id = document.getElementById('contractor-id').value;
+                const contractor = {
+                    name: document.getElementById('contractor-name').value,
+                    specialty: document.getElementById('contractor-specialty').value,
+                    phone: document.getElementById('contractor-phone').value,
+                    tools: document.getElementById('contractor-tools').value
+                };
+                
+                let success = false;
+                let message = '';
+                
+                if (id) {
+                    // تحديث
+                    success = db.update('contractors', id, contractor);
+                    message = success ? 'تم تحديث بيانات المقاول بنجاح' : 'حدث خطأ أثناء التحديث';
+                } else {
+                    // إضافة
+                    const newId = db.add('contractors', contractor);
+                    success = !!newId;
+                    message = success ? 'تم إضافة المقاول بنجاح' : 'حدث خطأ أثناء الإضافة';
+                }
+                
+                if (success) {
+                    UI.showAlert(message, 'success');
+                    UI.renderContractors();
+                    UI.updateStats();
+                    document.getElementById('contractor-modal').classList.remove('active');
+                } else {
+                    UI.showAlert(message, 'error');
+                }
+            });
+            
+            document.getElementById('worker-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const id = document.getElementById('worker-id').value;
+                const worker = {
+                    name: document.getElementById('worker-name').value,
+                    profession: document.getElementById('worker-profession').value,
+                    hourlyRate: parseInt(document.getElementById('worker-hourly-rate').value),
+                    hours: parseInt(document.getElementById('worker-hours').value),
+                    project: document.getElementById('worker-project').value
+                };
+                
+                let success = false;
+                let message = '';
+                
+                if (id) {
+                    // تحديث
+                    success = db.update('workers', id, worker);
+                    message = success ? 'تم تحديث بيانات العامل بنجاح' : 'حدث خطأ أثناء التحديث';
+                } else {
+                    // إضافة
+                    const newId = db.add('workers', worker);
+                    success = !!newId;
+                    message = success ? 'تم إضافة العامل بنجاح' : 'حدث خطأ أثناء الإضافة';
+                }
+                
+                if (success) {
+                    UI.showAlert(message, 'success');
+                    UI.renderWorkers();
+                    UI.updateStats();
+                    document.getElementById('worker-modal').classList.remove('active');
+                } else {
+                    UI.showAlert(message, 'error');
+                }
+            });
+            
+            document.getElementById('project-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const id = document.getElementById('project-id').value;
+                const project = {
+                    name: document.getElementById('project-name').value,
+                    contractor: document.getElementById('project-contractor').value,
+                    workers: parseInt(document.getElementById('project-workers').value),
+                    duration: parseInt(document.getElementById('project-duration').value),
+                    progress: parseInt(document.getElementById('project-progress').value)
+                };
+                
+                let success = false;
+                let message = '';
+                
+                if (id) {
+                    // تحديث
+                    success = db.update('projects', id, project);
+                    message = success ? 'تم تحديث بيانات المشروع بنجاح' : 'حدث خطأ أثناء التحديث';
+                } else {
+                    // إضافة
+                    const newId = db.add('projects', project);
+                    success = !!newId;
+                    message = success ? 'تم إضافة المشروع بنجاح' : 'حدث خطأ أثناء الإضافة';
+                }
+                
+                if (success) {
+                    UI.showAlert(message, 'success');
+                    UI.renderProjects();
+                    UI.updateStats();
+                    document.getElementById('project-modal').classList.remove('active');
+                } else {
+                    UI.showAlert(message, 'error');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
